@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(background);
         getWindow().getDecorView().setSystemUiVisibility(0);
         buildScreen();
-        loadApps();
+        try { loadApps(); } catch (Exception error) { showLoadError(error); }
     }
 
     private void buildScreen() {
@@ -111,9 +111,23 @@ public class MainActivity extends Activity {
     private void loadApps() {
         apps.clear();
         PackageManager pm = getPackageManager();
-        apps.addAll(pm.getInstalledApplications(PackageManager.GET_META_DATA));
-        Collections.sort(apps, Comparator.comparing(a -> pm.getApplicationLabel(a).toString().toLowerCase(Locale.ROOT)));
+        apps.addAll(pm.getInstalledApplications(0));
+        Collections.sort(apps, Comparator.comparing(
+            a -> pm.getApplicationLabel(a).toString().toLowerCase(Locale.ROOT)
+        ));
         renderApps();
+    }
+
+    private void showLoadError(Exception error) {
+        if (appList == null) return;
+        appList.removeAllViews();
+        TextView message = new TextView(this);
+        message.setText("Unable to load installed apps.\\n\\n" +
+            error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage()));
+        message.setTextColor(Color.WHITE);
+        message.setTextSize(15);
+        message.setPadding(dp(12), dp(24), dp(12), dp(24));
+        appList.addView(message);
     }
 
     private void renderApps() {
@@ -194,5 +208,10 @@ public class MainActivity extends Activity {
     }
     private int dp(int value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
 
-    @Override protected void onResume() { super.onResume(); if (appList != null) loadApps(); }
+    @Override protected void onResume() {
+        super.onResume();
+        if (appList != null) {
+            try { loadApps(); } catch (Exception error) { showLoadError(error); }
+        }
+    }
 }
