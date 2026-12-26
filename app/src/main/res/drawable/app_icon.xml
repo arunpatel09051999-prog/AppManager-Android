@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp" android:height="512dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#05080D" android:pathData="M0,0h512v512h-512z"/>
+    <path android:fillColor="#07111D" android:strokeColor="#00CFFF" android:strokeWidth="8" android:pathData="M78,18h356a60,60 0,0 1,60 60v356a60,60 0,0 1,-60 60h-356a60,60 0,0 1,-60 -60v-356a60,60 0,0 1,60 -60z"/>
+    <path android:fillColor="#087ACB" android:pathData="M104,365 C118,442 219,470 301,425 C370,388 421,321 403,250 C391,203 357,174 326,164 C392,174 444,226 443,293 C442,389 353,465 253,465 C178,465 117,426 104,365z"/>
+    <path android:fillColor="#F7FBFF" android:pathData="M184,114 L161,78 Q156,68 166,62 Q176,56 183,67 L209,105 Z M328,114 L354,67 Q361,56 371,62 Q381,68 375,78 L350,114 Z"/>
+    <path android:fillColor="#F7FBFF" android:pathData="M128,206 C128,143 180,101 256,101 C332,101 384,143 384,206 L384,229 L128,229 Z"/>
+    <path android:fillColor="#07111D" android:pathData="M181,166a17,17 0,1 0,34 0a17,17 0,1 0,-34 0 M297,166a17,17 0,1 0,34 0a17,17 0,1 0,-34 0"/>
+    <path android:fillColor="#F7FBFF" android:pathData="M128,238h256v132c0,26 -20,46 -46,46h-164c-26,0 -46,-20 -46,-46z M82,246c-20,0 -36,16 -36,36v91c0,20 16,36 36,36s36,-16 36,-36v-91c0,-20 -16,-36 -36,-36 M430,246c-20,0 -36,16 -36,36v91c0,20 16,36 36,36s36,-16 36,-36v-91c0,-20 -16,-36 -36,-36"/>
+    <path android:fillColor="#07111D" android:pathData="M226,285h60v25h-60z"/>
+    <path android:fillColor="#F7FBFF" android:pathData="M190,280h132c22,0 40,18 40,40v16h-212v-16c0,-22 18,-40 40,-40z"/>
+    <path android:fillColor="#07111D" android:pathData="M190,296h132c13,0 24,11 24,24v4h-180v-4c0,-13 11,-24 24,-24z"/>
+    <path android:fillColor="#F7FBFF" android:pathData="M175,330h162l-13,126c-2,18 -17,31 -35,31h-66c-18,0 -33,-13 -35,-31z"/>
+    <path android:fillColor="#07111D" android:pathData="M209,356c0,-9 7,-16 16,-16s16,7 16,16v70c0,9 -7,16 -16,16s-16,-7 -16,-16z M240,356c0,-9 7,-16 16,-16s16,7 16,16v70c0,9 -7,16 -16,16s-16,-7 -16,-16z M271,356c0,-9 7,-16 16,-16s16,7 16,16v70c0,9 -7,16 -16,16s-16,-7 -16,-16z"/>
+</vector>
