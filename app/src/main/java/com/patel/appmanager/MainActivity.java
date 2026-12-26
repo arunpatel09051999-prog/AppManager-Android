@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     private LinearLayout appList;
     private TextView countLabel;
     private EditText searchBox;
-    private boolean showSystem = true;
+    private int filterMode = 0;
     private int background = Color.rgb(14, 18, 30);
     private int surface = Color.rgb(27, 34, 51);
     private int accent = Color.rgb(92, 135, 255);
@@ -86,11 +86,8 @@ public class MainActivity extends Activity {
             String[] choices = {"All apps", "User apps", "System apps"};
             new AlertDialog.Builder(this).setTitle("Show apps")
                 .setItems(choices, (d, which) -> {
-                    showSystem = which != 1;
+                    filterMode = which;
                     filter.setText(choices[which] + " ▾");
-                    renderApps();
-                    if (which == 1) showSystem = false;
-                    else if (which == 2) showSystem = true;
                     renderApps();
                 }).show();
         });
@@ -127,8 +124,8 @@ public class MainActivity extends Activity {
         PackageManager pm = getPackageManager();
         for (ApplicationInfo info : apps) {
             boolean system = (info.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-            if (!showSystem && system) continue;
-            if (showSystem && false) continue;
+            if (filterMode == 1 && system) continue;
+            if (filterMode == 2 && !system) continue;
             String name = pm.getApplicationLabel(info).toString();
             if (!name.toLowerCase(Locale.ROOT).contains(query) && !info.packageName.toLowerCase(Locale.ROOT).contains(query)) continue;
             appList.addView(makeAppRow(info, name, system));
