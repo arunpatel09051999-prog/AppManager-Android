@@ -10,6 +10,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -34,6 +36,9 @@ public class MainActivity extends Activity {
     private TextView countLabel;
     private EditText searchBox;
     private int filterMode = 0;
+    private boolean loadingApps = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final int UNINSTALL_REQUEST = 42;
     private int background = Color.rgb(14, 18, 30);
     private int surface = Color.rgb(27, 34, 51);
     private int accent = Color.rgb(92, 135, 255);
@@ -44,7 +49,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(background);
         getWindow().getDecorView().setSystemUiVisibility(0);
         buildScreen();
-        try { loadApps(); } catch (Exception error) { showLoadError(error); }
+        appList.post(this::loadApps);
     }
 
     private void buildScreen() {
@@ -109,13 +114,29 @@ public class MainActivity extends Activity {
     }
 
     private void loadApps() {
-        apps.clear();
-        PackageManager pm = getPackageManager();
-        apps.addAll(pm.getInstalledApplications(0));
-        Collections.sort(apps, Comparator.comparing(
-            a -> pm.getApplicationLabel(a).toString().toLowerCase(Locale.ROOT)
-        ));
-        renderApps();
+        if (loadingApps || isFinishing()) return;
+        loadingApps = true;
+        countLabel.setText("Loading apps...");
+        new Thread(() -> {
+            try {
+                PackageManager pm = getPackageManager();
+                List<ApplicationInfo> found = pm.getInstalledApplications(0);
+                Collections.sort(found, Comparator.comparing(
+                    a -> pm.getApplicationLabel(a).toString().toLowerCase(Locale.ROOT)
+                ));
+                mainHandler.post(() -> {
+                    apps.clear();
+                    apps.addAll(found);
+                    loadingApps = false;
+                    renderApps();
+                });
+            } catch (Exception error) {
+                mainHandler.post(() -> {
+                    loadingApps = false;
+                    showLoadError(error);
+                });
+            }
+        }, "AppManager-loader").start();
     }
 
     private void showLoadError(Exception error) {
@@ -192,9 +213,13 @@ public class MainActivity extends Activity {
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Continue", (d, w) -> {
                 try {
-                    Intent intent = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + packageName));
-                    startActivity(intent);
-                } catch (Exception e) { openAppSettings(packageName); }
+                    Intent intent = new Intent(Intent.ACTION_UNINSTALL_PACKAGE,
+                        Uri.parse("package:" + packageName));
+                    intent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+                    startActivityForResult(intent, UNINSTALL_REQUEST);
+                } catch (Exception e) {
+                    openAppSettings(packageName);
+                }
             }).show();
     }
 
@@ -210,8 +235,17 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (appList != null) {
-            try { loadApps(); } catch (Exception error) { showLoadError(error); }
+        if (appList != null && apps.isEmpty() && !loadingApps) {
+            appList.post(this::loadApps);
+        }
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == UNINSTALL_REQUEST) {
+            apps.clear();
+            renderApps();
+            loadApps();
         }
     }
 }
